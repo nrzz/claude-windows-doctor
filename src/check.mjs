@@ -24,10 +24,12 @@ export function collectWindows(sys, { project, userEnv, dir }) {
   const settings = loadSettingsFiles(sys, { project });
   const settingsFacts = shellFacts(settings);
   const cwd = settings.project;
-  const shell = predictShell(sys, { cwd, facts: settingsFacts });
+  const binaries = findClaudes(sys, { dir });
+  // the Claude Code that runs first (a relative CLAUDE_CODE_GIT_BASH_PATH is read differently before 2.1.333)
+  const version = ((binaries.entries || []).find((e) => e.runsFirst) || (binaries.entries || []).find((e) => e.version) || {}).version || undefined;
+  const shell = predictShell(sys, { cwd, facts: settingsFacts, version });
   const gitList = discoverGitBash(sys, { cwd });
   const starts = shell.gitBash.path ? bashStarts(sys, shell.gitBash.path, cwd) : { checked: false, ok: null, error: null };
-  const binaries = findClaudes(sys, { dir });
   const respect = parseSwitch(resolveVariable(RESPECT_VAR, { processValue: sys.getEnv(RESPECT_VAR), facts: settingsFacts }).value) === true;
   const bashLines = sys.where("bash.exe", { cwd, env: sys.env }) || [];
   const launcher = bashLines.find((l) => /\\windows\\system32\\bash\.exe$/i.test(l) || /\\windowsapps\\bash\.exe$/i.test(l));

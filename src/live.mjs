@@ -168,7 +168,7 @@ export async function proveShell(sys, { claudePath, base, facts, version = null,
   const run = await runner(sys, { claudePath, base, facts });
   if (!run.ran) return { ok: false, claude: { path: claudePath, version }, error: run.error };
   // the prediction for the run as it was: the same environment, and the working folder of the run
-  const prediction = predictShell(sys, { cwd: run.cwd, facts });
+  const prediction = predictShell(sys, { cwd: run.cwd, facts, version: version || undefined });
   const predicted = { tools: expectedTools(prediction), exit: prediction.fatal ? 1 : 0, bash: prediction.gitBash.path, how: prediction.gitBash.how };
   const actual = { tools: run.shellTools, exit: run.exitCode === 0 ? 0 : 1, bash: run.using };
   const differences = [];

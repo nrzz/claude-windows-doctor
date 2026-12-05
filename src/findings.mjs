@@ -32,7 +32,7 @@ export function windowsFindings(facts) {
   }
   if (step && (step.state === "not-found" || step.state === "not-bash")) {
     const where = bashVar.source;
-    out.push(f("git-bash-path-ignored", "warning", `${GIT_BASH_VAR} is "${step.value}" (${where}), and Claude Code ignores it: ${step.state === "not-found" ? "there is no such file" : "the file is not named bash.exe, sh.exe, bash or sh"}.${step.hint ? ` ${step.hint[0].toUpperCase()}${step.hint.slice(1)}.` : ""}`, {
+    out.push(f("git-bash-path-ignored", "warning", `${GIT_BASH_VAR} is "${step.value}" (${where}), and Claude Code ignores it: ${step.state === "not-found" ? (/not an absolute path; from Claude Code/.test(step.hint || "") ? "it is not an absolute path" : "there is no such file") : "the file is not named bash.exe, sh.exe, bash or sh"}.${step.hint ? ` ${step.hint[0].toUpperCase()}${step.hint.slice(1)}.` : ""}`, {
       effect: `Claude Code looks for Git Bash as if the variable were not set${shell.gitBash.path ? `, and found ${shell.gitBash.path}` : ", and found none, so the Bash tool is not offered"}.`,
       fix: found ? `Point it at ${found}: claude-windows-doctor fix --git-bash.` : "Set it to the full path of bash.exe, or remove it.",
     }));
