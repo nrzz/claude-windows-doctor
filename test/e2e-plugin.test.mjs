@@ -1,5 +1,5 @@
 // Checks against the real Claude Code binary (run only when E2E_CLAUDE points at one) about the plugin:
-//   the plugin validates (also with --strict);
+//   the plugin validates; --strict passes too up to 2.1.335, and from 2.1.336 fails on the one warning about the bin/ folder;
 //   the user-only skill adds nothing to a request that does not use it;
 //   /windows-doctor:check hands the model the short report for the project, whichever way Claude Code runs the command line, and what it costs is measured
 //   (the README's "What it costs in tokens");
@@ -34,11 +34,26 @@ function skillEnv(sb, n, { long = false } = {}) {
   return e;
 }
 
-test("claude plugin validate and --strict pass", { skip: skip(), timeout: 300000 }, async () => {
+test("claude plugin validate accepts the plugin; --strict does too up to 2.1.335, and from 2.1.336 fails on the one warning about bin/", { skip: skip(), timeout: 300000 }, async () => {
   const sb = sandbox("validate");
+  // From 2.1.336 `validate` warns that claude.ai refuses a plugin with files in its bin/ folder (this plugin's command is
+  // bin/claude-windows-doctor.mjs; Claude Code itself loads it). Without --strict it still passes ("Validation passed with warnings");
+  // --strict treats a warning as an error. It must be that one warning and no other. 2.1.335 and earlier: no warning.
+  const warns = atLeast("2.1.336");
   for (const args of [["plugin", "validate", ROOT], ["plugin", "validate", ROOT, "--strict"]]) {
     const r = await runClaude(sb, null, args, { timeout: 120000 });
-    assert.equal(r.code, 0, `${args.join(" ")}\n${r.out}${r.err}`);
+    const all = `${args.join(" ")}\n${r.out}${r.err}`;
+    if (warns) {
+      assert.match(r.out, /Found 1 warning/, all);
+      assert.match(r.out, /bin: claude\.ai refuses a plugin with files in its bin\/ folder/, all);
+    }
+    if (warns && args.includes("--strict")) {
+      assert.equal(r.code, 1, all);
+      assert.match(r.out, /Validation failed \(--strict treats warnings as errors\)/);
+      continue;
+    }
+    assert.equal(r.code, 0, all);
+    assert.match(r.out, /Validation passed/);
   }
 });
 

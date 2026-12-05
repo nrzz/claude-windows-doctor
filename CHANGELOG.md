@@ -4,6 +4,8 @@ All notable changes to claude-windows-doctor are written here. The format follow
 
 ## [Unreleased]
 
+- Claude Code 2.1.336 added a warning to `claude plugin validate`: claude.ai refuses a plugin with files in its `bin/` folder, where this plugin's command is. Claude Code still loads the plugin and `validate` still passes, now with that warning; `--strict`, which treats a warning as an error, fails on it. The real-binary check and the README say so from 2.1.336 and keep the old answer for 2.1.335 and earlier (found with side-by-side installs of 2.1.333 to 2.1.337). Nothing in the tool changed.
+
 ## [1.7.2] - 2026-11-19
 
 - The real-binary check of the skill's hand-off follows Claude Code 2.1.318: a skill whose command is not allowed still ends the turn with no request to the model and `num_turns` 0, but the result is no longer empty. It names the skill's command line and the part of it that needs approval (`Shell command permission check failed for pattern ...`). Side-by-side installs of 2.1.316 to 2.1.328 put the change at 2.1.318; the weekly run had been red on Windows since 9 November (2.1.319). The check now holds 2.1.302 to 2.1.317 to an empty result and 2.1.318 and later to that sentence, and the README records it. The tool itself is unchanged.
